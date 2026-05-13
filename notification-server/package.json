@@ -1,0 +1,16 @@
+{
+  "name": "eduflow-fcm-topics-server",
+  "version": "1.0.0",
+  "description": "Free FCM Topics notification server for EduFlow app",
+  "main": "fcm-topics-server.js",
+  "scripts": {
+    "start": "node fcm-topics-server.js",
+    "dev": "node fcm-topics-server.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.0.0"
+  },
+  "keywords": ["fcm", "topics", "notifications", "eduflow", "firebase"],
+  "author": "",
+  "license": "MIT"
+}

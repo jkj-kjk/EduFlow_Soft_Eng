@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">EduFlow_Soft_Eng</string>
+    <string-array name="roles_array">
+        <item>Student</item>
+        <item>Faculty</item>
+        <item>Admin</item>
+    </string-array>
+</resources>

@@ -1,0 +1,74 @@
+Project Proposal: EduFlow
+(Integrated Academic Lifecycle & Career Intelligence Platform)
+
+Objective: To create a unified mobile application for universities that streamlines academic deadline management and centralizes institutional placement intelligence.Target Audience: Students, Faculty, and University Administrators.
+Sprint-1: Foundation, User Authentication & Verified Identity
+
+Goal: Setup application architecture, secure role-based login, and mandate university verification.
+1. Login & Identity Management
+
+Access Control: Enable logging in via [University Roll No, Password, and OTP verification via Email].
+
+Domain Constraint: Validate that the email domain matches the university domain (e.g., @university.edu).
+
+Exception Handling: Redirect failed attempts to retry or password recovery workflows.
+2. Profile & KYC Management
+
+User Information: Display personal details including Name, Department, Year of Study, and Roll Number.
+
+Mandatory Verification: Require an upload of the University ID Card to verify student/faculty status (KYC requirement).
+Resume Vault: Allow students to upload and store their primary resume (PDF) for future placement applications.
+3. Core Navigation (Sidebar Menu)
+
+Navigation Options: Home (Announcements), Academic Dashboard, Placement Intelligence, Resource Vault, and Profile Settings.
+
+Profile Summary: Display User Name and Profile Picture at the bottom of the drawer.
+Sprint-2: Academic Engine & Assignment Workflows
+
+Goal: Enable interactive management of academic deadlines and collaborative study resources.
+1. Assignment & Deadline Management
+
+Faculty Workflow: Allow authorized Faculty to create assignments, upload descriptions/attachments, and set submission deadlines.
+
+Student Workflow: Display a list of assignments with status indicators (Pending/Submitted) and marks obtained.
+
+Submissions: Enable students to upload assignment files directly through the app before the deadline.
+2. Resource Vault & Collaborative Hub
+
+Content Repository: Provide a searchable library for course notes, research papers, and previous year question papers.
+
+Hashtag Management: Use trending tags (e.g., #DataStructures, #OperatingSystems) to filter and find relevant academic materials.
+Sprint-3: Placement Intelligence & Career Hub
+
+Goal: Integrate a data-rich repository for recruitment drives, company history, and preparation guides.
+1. Placement Intelligence Repository
+Company Directory: Display a comprehensive list of all companies that have historically visited the campus.
+
+Compensation Data: List the packages (CTC) offered by each company and the specific eligibility criteria (Min. CGPA, Branch).
+Hiring Process Breakdown: For each company, detail the specific rounds (e.g., Aptitude, Technical Interview, HR Round).
+2. Interview Archive & Question Bank
+Experience Feed: A searchable database where seniors can post technical and HR questions asked during their interviews.
+
+Search/Filter: Allow users to search questions by keyword (e.g., "Linked List") or by specific company name.
+3. Preparation & Tracking
+Prep Guides: Provide curated links, roadmaps, and study materials specific to top-tier recruiting companies.
+
+Application Tracking: Allow students to mark themselves as "Interested" or "Applied" for upcoming drives to allow faculty to track participation.
+4. Notifications Management
+
+Push Alerts: Implement high-priority notifications for new official announcements, upcoming assignment deadlines (24-hour warning), and new placement drive postings.
+
+---
+| Feature                                  | Purpose                            | Recommended Service                                                                                                                                               | Free Tier / Limits                          |
+| ---------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Login / OTP / Email Domain Check         | Authentication & role-based access | [Firebase Authentication](https://firebase.google.com/docs/auth?utm_source=chatgpt.com)                                                                           | Unlimited MAUs on Spark plan                |
+| Profile / KYC / Student Data             | Structured user records            | [Cloud Firestore](https://firebase.google.com/docs/firestore?utm_source=chatgpt.com)                                                                              | 1 GB storage, 50K reads/day, 20K writes/day |
+| University ID Card Upload (KYC)          | Image upload & storage             | [Cloudinary](https://cloudinary.com?utm_source=chatgpt.com)                                                                                                       | 25 GB storage + 25 GB bandwidth/month       |
+| Resume PDF Vault                         | Student resume storage             | [Cloudinary](https://cloudinary.com?utm_source=chatgpt.com) or [Supabase Storage](https://supabase.com/storage?utm_source=chatgpt.com)                            | Cloudinary: 25 GB free                      |
+| Assignment Creation & Submission Files   | Faculty/student uploads            | [Supabase Storage](https://supabase.com/storage?utm_source=chatgpt.com)                                                                                           | 1 GB storage + 2 GB egress/month            |
+| Assignments / Deadlines / Metadata       | Assignment tracking & records      | [Cloud Firestore](https://firebase.google.com/docs/firestore?utm_source=chatgpt.com) or [Supabase Database](https://supabase.com/database?utm_source=chatgpt.com) | Firestore: 1 GB                             |
+| Resource Vault + Hashtag Search          | Searchable academic resources      | [Algolia](https://www.algolia.com?utm_source=chatgpt.com) + [Supabase Storage](https://supabase.com/storage?utm_source=chatgpt.com)                               | 10K records + 10K searches/month            |
+| Placement Data / Company Directory / CTC | Read-heavy placement info          | [Cloud Firestore](https://firebase.google.com/docs/firestore?utm_source=chatgpt.com)                                                                              | 50K reads/day                               |
+| Interview Question Archive + Search      | Full-text keyword search           | [Algolia](https://www.algolia.com?utm_source=chatgpt.com)                                                                                                         | 10K records + 10K queries/month             |
+| Push Notifications                       | Deadline & placement alerts        | [Firebase Cloud Messaging (FCM)](https://firebase.google.com/docs/cloud-messaging?utm_source=chatgpt.com)                                                         | Unlimited push notifications                |
+| OTP Email Delivery                       | Verification emails                | [Brevo](https://www.brevo.com?utm_source=chatgpt.com)                                                                                                             | 300 emails/day free                         |
