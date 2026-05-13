@@ -17,10 +17,29 @@ import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
 
+/**
+ * Cloudinary Helper - Image Upload Service
+ * 
+ * IMPORTANT: This is a template file. Copy this to CloudinaryHelper.java
+ * and fill in your actual Cloudinary credentials.
+ * 
+ * SETUP INSTRUCTIONS:
+ * 1. Create a Cloudinary account at https://cloudinary.com
+ * 2. Get your cloud name from dashboard
+ * 3. Create an upload preset with unsigned upload enabled
+ * 4. Replace the placeholder values below
+ * 
+ * SECURITY NOTE: Never commit actual credentials to version control.
+ * Use environment variables or secure configuration in production.
+ */
 public class CloudinaryHelper {
 
-    private static final String CLOUD_NAME = "dgeklvgsl";
-    private static final String UPLOAD_PRESET = "eduflow_upload";
+    // TODO: Replace with your actual Cloudinary cloud name
+    private static final String CLOUD_NAME = "YOUR_CLOUD_NAME_HERE";
+    
+    // TODO: Replace with your actual upload preset
+    private static final String UPLOAD_PRESET = "YOUR_UPLOAD_PRESET_HERE";
+    
     private static final String UPLOAD_URL = "https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/auto/upload";
 
     private static final OkHttpClient client = new OkHttpClient();
@@ -48,11 +67,9 @@ public class CloudinaryHelper {
         String mimeType = context.getContentResolver().getType(fileUri);
         if (mimeType == null) mimeType = "application/octet-stream";
 
-        RequestBody fileBody = RequestBody.create(fileBytes, MediaType.parse(mimeType));
-
-        MultipartBody requestBody = new MultipartBody.Builder()
+        RequestBody requestBody = new MultipartBody.Builder()
                 .setType(MultipartBody.FORM)
-                .addFormDataPart("file", fileName, fileBody)
+                .addFormDataPart("file", fileName, RequestBody.create(fileBytes, MediaType.parse(mimeType)))
                 .addFormDataPart("upload_preset", UPLOAD_PRESET)
                 .addFormDataPart("public_id", publicId)
                 .build();
@@ -65,48 +82,36 @@ public class CloudinaryHelper {
         client.newCall(request).enqueue(new Callback() {
             @Override
             public void onFailure(Call call, IOException e) {
-                if (listener != null) listener.onError("Network error: " + e.getMessage());
+                if (listener != null) listener.onError("Upload failed: " + e.getMessage());
             }
 
             @Override
             public void onResponse(Call call, Response response) throws IOException {
-                if (!response.isSuccessful()) {
-                    String body = response.body() != null ? response.body().string() : "Unknown error";
-                    if (listener != null) listener.onError("Upload failed: " + body);
-                    return;
-                }
-
-                try {
+                if (response.isSuccessful()) {
                     String responseBody = response.body().string();
-                    JSONObject json = new JSONObject(responseBody);
-                    String secureUrl = json.getString("secure_url");
-                    if (listener != null) {
-                        listener.onProgress(fileBytes.length, fileBytes.length);
-                        listener.onSuccess(secureUrl);
+                    try {
+                        JSONObject json = new JSONObject(responseBody);
+                        String imageUrl = json.getString("secure_url");
+                        if (listener != null) listener.onSuccess(imageUrl);
+                    } catch (Exception e) {
+                        if (listener != null) listener.onError("Failed to parse response: " + e.getMessage());
                     }
-                } catch (Exception e) {
-                    if (listener != null) listener.onError("Parse error: " + e.getMessage());
+                } else {
+                    if (listener != null) listener.onError("Upload failed with code: " + response.code());
                 }
+                response.close();
             }
         });
     }
 
     private static byte[] uriToBytes(Context context, Uri uri) {
         try (InputStream inputStream = context.getContentResolver().openInputStream(uri)) {
-            if (inputStream == null) return null;
-            return readAllBytes(inputStream);
+            if (inputStream != null) {
+                return inputStream.readAllBytes();
+            }
         } catch (Exception e) {
-            return null;
+            e.printStackTrace();
         }
-    }
-
-    private static byte[] readAllBytes(InputStream inputStream) throws IOException {
-        java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
-        int nRead;
-        byte[] data = new byte[16384];
-        while ((nRead = inputStream.read(data, 0, data.length)) != -1) {
-            buffer.write(data, 0, nRead);
-        }
-        return buffer.toByteArray();
+        return null;
     }
 }

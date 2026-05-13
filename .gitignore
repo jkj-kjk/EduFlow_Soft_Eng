@@ -26,6 +26,28 @@ local.properties
 **/keystores/
 **/credentials/
 
+# Cloudinary credentials and config
+**/cloudinary.json
+**/.cloudinary
+**/*cloudinary*credentials*
+**/*cloudinary*config*
+**/cloudinary_config.properties
+
+# Google Apps Script and Google Drive
+**/apps-script.json
+**/google-drive-credentials.json
+**/drive-service-account.json
+**/script.properties
+**/.gapp
+**/google-script-credentials.json
+**/oauth-credentials.json
+**/token.json
+**/credentials.json
+
+# Source files with hardcoded credentials (exclude from public repo)
+**/CloudinaryHelper.java
+**/GoogleAppsScriptHelper.java
+
 # Node.js
 node_modules/
 npm-debug.log*

@@ -1,0 +1,121 @@
+package com.example.eduflow_soft_eng;
+
+import android.content.Context;
+import android.net.Uri;
+
+import org.json.JSONObject;
+
+import java.io.IOException;
+import java.io.InputStream;
+
+import okhttp3.Call;
+import okhttp3.Callback;
+import okhttp3.MediaType;
+import okhttp3.MultipartBody;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
+
+/**
+ * Google Apps Script Helper - Google Drive Integration
+ * 
+ * IMPORTANT: This is a template file. Copy this to GoogleAppsScriptHelper.java
+ * and fill in your actual Google Apps Script credentials.
+ * 
+ * SETUP INSTRUCTIONS:
+ * 1. Create a Google Apps Script project
+ * 2. Deploy as web app with execute permissions
+ * 3. Enable Google Drive API
+ * 4. Get your deployment URL and API key
+ * 5. Replace the placeholder values below
+ * 
+ * SECURITY NOTE: Never commit actual credentials to version control.
+ * Use environment variables or secure configuration in production.
+ */
+public class GoogleAppsScriptHelper {
+
+    // TODO: Replace with your actual Google Apps Script deployment URL
+    private static final String SCRIPT_URL = "YOUR_SCRIPT_URL_HERE";
+    
+    // TODO: Replace with your actual API key (if required)
+    private static final String API_KEY = "YOUR_API_KEY_HERE";
+
+    private static final OkHttpClient client = new OkHttpClient();
+
+    public interface GASUploadListener {
+        void onStart(String requestId);
+        void onProgress(long bytes, long totalBytes);
+        void onSuccess(String fileId);
+        void onError(String error);
+    }
+
+    public static void uploadToDrive(Context context, Uri fileUri, String fileName, GASUploadListener listener) {
+        if (listener != null) listener.onStart("drive_upload");
+
+        byte[] fileBytes = uriToBytes(context, fileUri);
+        if (fileBytes == null) {
+            if (listener != null) listener.onError("Failed to read file");
+            return;
+        }
+
+        String mimeType = context.getContentResolver().getType(fileUri);
+        if (mimeType == null) mimeType = "application/octet-stream";
+
+        try {
+            JSONObject jsonPayload = new JSONObject();
+            jsonPayload.put("fileName", fileName);
+            jsonPayload.put("mimeType", mimeType);
+            // Add file data as base64 or use multipart upload
+            jsonPayload.put("fileData", java.util.Base64.getEncoder().encodeToString(fileBytes));
+
+            RequestBody requestBody = RequestBody.create(
+                jsonPayload.toString(), 
+                MediaType.parse("application/json")
+            );
+
+            Request request = new Request.Builder()
+                    .url(SCRIPT_URL)
+                    .addHeader("Authorization", "Bearer " + API_KEY)
+                    .post(requestBody)
+                    .build();
+
+            client.newCall(request).enqueue(new Callback() {
+                @Override
+                public void onFailure(Call call, IOException e) {
+                    if (listener != null) listener.onError("Upload failed: " + e.getMessage());
+                }
+
+                @Override
+                public void onResponse(Call call, Response response) throws IOException {
+                    if (response.isSuccessful()) {
+                        String responseBody = response.body().string();
+                        try {
+                            JSONObject json = new JSONObject(responseBody);
+                            String fileId = json.getString("fileId");
+                            if (listener != null) listener.onSuccess(fileId);
+                        } catch (Exception e) {
+                            if (listener != null) listener.onError("Failed to parse response: " + e.getMessage());
+                        }
+                    } else {
+                        if (listener != null) listener.onError("Upload failed with code: " + response.code());
+                    }
+                    response.close();
+                }
+            });
+        } catch (Exception e) {
+            if (listener != null) listener.onError("Failed to create request: " + e.getMessage());
+        }
+    }
+
+    private static byte[] uriToBytes(Context context, Uri uri) {
+        try (InputStream inputStream = context.getContentResolver().openInputStream(uri)) {
+            if (inputStream != null) {
+                return inputStream.readAllBytes();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+}
